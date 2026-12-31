@@ -68,4 +68,4 @@ Open `https://shortlink.hakt.tech/aB3xY9`. A path that is not six letters or dig
 
 ## CI
 
-Pull requests run the unit tests. A push to `main` runs those tests and then deploys `ShortlinkStack` in `us-east-1`. The deploy job assumes `shortlink-github-deploy` through GitHub OIDC. It needs the repository secrets `AWS_ROLE_ARN` and `ORIGIN_VERIFY_SECRET`.
+Pull requests run the unit tests. A push to `main` deploys `ShortlinkStack` in `us-east-1`. The deploy job assumes `shortlink-github-deploy` through GitHub OIDC. It needs the repository secrets `AWS_ROLE_ARN` and `ORIGIN_VERIFY_SECRET`.

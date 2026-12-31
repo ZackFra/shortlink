@@ -65,3 +65,7 @@ Open `https://link.hakt.tech/aB3xY9`. A path that is not six letters or digits i
 * `cdk synth` emit the CloudFormation template
 * `cdk diff` compare the deployed stack with the current code
 * `cdk deploy --region us-east-1` deploy
+
+## CI
+
+Pull requests run the unit tests. A push to `main` runs those tests and then deploys `ShortlinkStack` in `us-east-1`. The deploy job assumes `shortlink-github-deploy` through GitHub OIDC. It needs the repository secrets `AWS_ROLE_ARN` and `ORIGIN_VERIFY_SECRET`.

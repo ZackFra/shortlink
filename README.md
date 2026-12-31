@@ -1,8 +1,8 @@
 # shortlink
 
-A URL shortener at `https://shortlink.hakt.tech`. Creating a link requires an AWS signature. Visiting a short link redirects to the stored URL.
+A URL shortener at `https://shortlink.hakt.tech`. Creating a link requires an AWS signature. Visiting a short link redirects to the stored URL. Opening `/` shows a landing page for Zackary Frazier's URL shortener.
 
-`POST /` stores a target URL and returns a 6-character token. `GET /{token}` responds with `301` and a `Location` header. Tokens are random and stored in DynamoDB. CloudFront serves `shortlink.hakt.tech`, checks that a `GET` path is a single token, and rate-limits viewers. API Gateway only accepts redirect traffic that came through that distribution.
+`POST /` stores a target URL and returns a 6-character token. `GET /{token}` responds with `301` and a `Location` header. Tokens are random and stored in DynamoDB. CloudFront serves `shortlink.hakt.tech`, returns the landing page for `GET /` and other non-token paths, and rate-limits viewers. API Gateway only accepts redirect traffic that came through that distribution.
 
 ## Layout
 
@@ -12,7 +12,8 @@ A URL shortener at `https://shortlink.hakt.tech`. Creating a link requires an AW
 | `shortlink/lambda/register_link` | `POST /`, IAM auth |
 | `shortlink/lambda/consume_link` | `GET /{token}`, returns the redirect |
 | `shortlink/lambda/verify_origin` | Checks the CloudFront origin header |
-| `shortlink/cloudfront/reject_bare_path.js` | Rejects `GET` paths that are not a token |
+| `shortlink/cloudfront/reject_bare_path.js` | Serves the landing page for `GET` paths that are not a token |
+| `shortlink/cloudfront/landing.html` | Landing page inlined into the CloudFront function |
 
 ## Setup
 
@@ -58,7 +59,9 @@ awscurl --profile <profile> --service execute-api --region us-east-1 \
 {"token": "aB3xY9"}
 ```
 
-Open `https://shortlink.hakt.tech/aB3xY9`. A path that is not six letters or digits is rejected at CloudFront. An unknown token is a `404`.
+Open `https://shortlink.hakt.tech/` for the landing page. It explains that this is Zackary Frazier's URL shortener and links to [the write-up](https://www.hakt.tech/blog/build-your-own-url-shortener) and to [https://www.hakt.tech](https://www.hakt.tech). Other `GET` paths that are not a six-character token also receive that page at CloudFront. There is no public form for creating links.
+
+Open `https://shortlink.hakt.tech/aB3xY9` to follow a short link. A well-formed token that is not in the table is a `404`.
 
 ## Commands
 

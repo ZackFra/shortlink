@@ -140,13 +140,11 @@ class ShortlinkStack(Stack):
             stage=http_api.default_stage,
         )
 
-        template_path = Path("shortlink/lambda/consume_link")
         cloudfront_path = Path("shortlink/cloudfront")
-        error_page = json.dumps((template_path / "error.html").read_text())
+        landing_page = json.dumps((cloudfront_path / "landing.html").read_text())
         function_code = (cloudfront_path / "reject_bare_path.js").read_text()
-        function_code = function_code.replace("__ERROR_HTML__", error_page)
+        function_code = function_code.replace("__LANDING_HTML__", landing_page)
 
-        error_page = json.dumps(())
         reject_bare_path = cloudfront.Function(self, "RejectBarePath",
             runtime=cloudfront.FunctionRuntime.JS_2_0,
             code=cloudfront.FunctionCode.from_inline(function_code)
